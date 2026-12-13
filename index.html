@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PyroWatch AI — Fire &amp; Smoke Detection Dashboard</title>
+  <meta name="description" content="AI-Based Fire and Smoke Detection System monitoring dashboard powered by YOLO and OpenCV." />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="sidebar-backdrop" class="sidebar-backdrop" aria-hidden="true"></div>
+
+    <!-- Navigation Sidebar -->
+    <aside id="sidebar" class="sidebar" aria-label="Primary Navigation">
+      <div class="sidebar-brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2c.5 3.5 3 5.5 3 9a4.5 4.5 0 0 1-9 0c0-1.8.8-3.4 2-4.5.3 1.4 1.3 2.2 2.2 2.2.8 0 1.4-.7 1.4-1.7 0-1.6-.6-3.2.4-5Z"/>
+            <path d="M12 15.5a2.5 2.5 0 0 0 2.5-2.5c0-1.1-.6-2-1.5-2.8-.2.9-.7 1.4-1.3 1.4-.5 0-.9-.4-.9-1 0-.8.2-1.6-.3-2.4-.9.9-1.5 2.2-1.5 3.6A3 3 0 0 0 12 15.5Z"/>
+            <path d="M4 19h16"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-name">PyroWatch <span class="brand-accent">AI</span></span>
+          <span class="brand-sub">YOLO + OpenCV Monitor</span>
+        </div>
+        <button id="sidebar-close-btn" class="icon-btn mobile-only" type="button" aria-label="Close navigation menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <nav class="sidebar-nav">
+        <span class="nav-section-label">Monitoring</span>
+        <button class="nav-item active" data-page="dashboard" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="9" rx="1"/>
+            <rect x="14" y="3" width="7" height="5" rx="1"/>
+            <rect x="14" y="12" width="7" height="9" rx="1"/>
+            <rect x="3" y="16" width="7" height="5" rx="1"/>
+          </svg>
+          <span>Dashboard</span>
+        </button>
+
+        <button class="nav-item" data-page="monitoring" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5"/>
+            <rect x="2" y="6" width="14" height="12" rx="2"/>
+          </svg>
+          <span>Live Monitoring</span>
+          <span class="nav-pill live-pill" id="nav-stream-pill">IDLE</span>
+        </button>
+
+        <button class="nav-item" data-page="results" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 7V5a2 2 0 0 1 2-2h2"/>
+            <path d="M17 3h2a2 2 0 0 1 2 2v2"/>
+            <path d="M21 17v2a2 2 0 0 1-2 2h-2"/>
+            <path d="M7 21H5a2 2 0 0 1-2-2v-2"/>
+            <rect x="7" y="7" width="10" height="10" rx="1"/>
+          </svg>
+          <span>Detection Results</span>
+        </button>
+
+        <span class="nav-section-label">Operations</span>
+        <button class="nav-item" data-page="alerts" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+            <line x1="12" y1="9" x2="12" y2="13"/>
+            <line x1="12" y1="17" x2="12.01" y2="17"/>
+          </svg>
+          <span>Alerts</span>
+          <span class="nav-badge" id="nav-alert-badge">0</span>
+        </button>
+
+        <button class="nav-item" data-page="history" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+            <path d="M3 3v5h5"/>
+            <path d="M12 7v5l4 2"/>
+          </svg>
+          <span>Detection History</span>
+        </button>
+
+        <span class="nav-section-label">System</span>
+        <button class="nav-item" data-page="about" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"/>
+            <path d="M12 16v-4"/>
+            <path d="M12 8h.01"/>
+          </svg>
+          <span>About</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="backend-card">
+          <div class="backend-status-row">
+            <span class="status-dot status-demo" id="sidebar-backend-dot"></span>
+            <span class="backend-status-title" id="sidebar-backend-label">Demo Mode</span>
+          </div>
+          <p class="backend-status-desc" id="sidebar-backend-desc">Sample data active. Flask + YOLO backend endpoints ready.</p>
+          <div class="backend-meta">
+            <span id="sidebar-model-meta">Model: YOLOv8</span>
+            <span id="sidebar-cv-meta">CV: OpenCV</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="main-wrapper">
+      <!-- Top Header -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="sidebar-open-btn" class="icon-btn mobile-only" type="button" aria-label="Open navigation menu">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
+          <div>
+            <h1 id="page-title" class="page-title">Dashboard</h1>
+            <p id="page-subtitle" class="page-subtitle">AI Fire &amp; Smoke Monitoring Overview</p>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <div class="demo-pill" id="mode-pill" title="Displays active backend or sample mode">
+            <span class="pulse-dot orange" id="mode-pill-dot"></span>
+            <span id="mode-pill-text">SAMPLE DATA MODE</span>
+          </div>
+          <div class="clock-pill" id="topbar-clock">--:--:--</div>
+        </div>
+      </header>
+
+      <!-- Page Content Views -->
+      <main class="main-content">
+
+        <!-- 1. DASHBOARD VIEW -->
+        <section id="page-dashboard" class="page-view active" aria-labelledby="page-title">
+          <div class="notice-banner" id="dashboard-notice-banner">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+            <div id="dashboard-notice-text">
+              <strong>Demonstration Mode:</strong> Metrics, detections, and alerts below use sample data only. Connect the Python Flask + Ultralytics YOLO + OpenCV backend via <code>js/api.js</code> for live inference.
+            </div>
+          </div>
+
+          <!-- KPI Cards -->
+          <div class="kpi-grid">
+            <article class="kpi-card">
+              <div class="kpi-header">
+                <span class="kpi-label">System Status</span>
+                <span class="kpi-icon status-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+                </span>
+              </div>
+              <div class="kpi-value status-text" id="kpi-system-status">Standby (Demo)</div>
+              <div class="kpi-footer">
+                <span class="badge badge-neutral" id="kpi-status-badge">Frontend Active</span>
+                <span class="muted" id="kpi-status-sub">API Ready</span>
+              </div>
+            </article>
+
+            <article class="kpi-card">
+              <div class="kpi-header">
+                <span class="kpi-label">Total Detections</span>
+                <span class="kpi-icon total-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="12" r="3"/></svg>
+                </span>
+              </div>
+              <div class="kpi-value" id="kpi-total-detections">0</div>
+              <div class="kpi-footer">
+                <span class="badge badge-neutral" id="kpi-dataset-badge">Sample Dataset</span>
+                <span class="muted" id="kpi-avg-conf">Avg Conf: --%</span>
+              </div>
+            </article>
+
+            <article class="kpi-card accent-red">
+              <div class="kpi-header">
+                <span class="kpi-label">Fire Detections</span>
+                <span class="kpi-icon fire-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2c.5 3.5 3 5.5 3 9a4.5 4.5 0 0 1-9 0c0-1.8.8-3.4 2-4.5.3 1.4 1.3 2.2 2.2 2.2.8 0 1.4-.7 1.4-1.7 0-1.6-.6-3.2.4-5Z"/></svg>
+                </span>
+              </div>
+              <div class="kpi-value text-red" id="kpi-fire-detections">0</div>
+              <div class="kpi-footer">
+                <span class="badge badge-fire">CLASS: FIRE</span>
+                <span class="muted" id="kpi-fire-share">0% of total</span>
+              </div>
+            </article>
+
+            <article class="kpi-card accent-orange">
+              <div class="kpi-header">
+                <span class="kpi-label">Smoke Detections</span>
+                <span class="kpi-icon smoke-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>
+                </span>
+              </div>
+              <div class="kpi-value text-orange" id="kpi-smoke-detections">0</div>
+              <div class="kpi-footer">
+                <span class="badge badge-smoke">CLASS: SMOKE</span>
+                <span class="muted" id="kpi-smoke-share">0% of total</span>
+              </div>
+            </article>
+          </div>
+
+          <!-- Dashboard Charts & Telemetry -->
+          <div class="dashboard-grid">
+            <article class="panel panel-wide">
+              <div class="panel-header">
+                <div>
+                  <h2 class="panel-title" id="timeline-panel-title">Detection Activity Timeline (Sample)</h2>
+                  <p class="panel-subtitle">Hourly FIRE vs SMOKE event frequency across monitored zones</p>
+                </div>
+                <div class="legend-group">
+                  <span class="legend-item"><span class="legend-dot fire"></span>Fire</span>
+                  <span class="legend-item"><span class="legend-dot smoke"></span>Smoke</span>
+                </div>
+              </div>
+              <div class="chart-container">
+                <canvas id="timeline-chart" height="240" aria-label="Sample Fire and Smoke Detection Timeline"></canvas>
+              </div>
+            </article>
+
+            <article class="panel">
+              <div class="panel-header">
+                <div>
+                  <h2 class="panel-title">Pipeline Health</h2>
+                  <p class="panel-subtitle">Integration modules &amp; readiness</p>
+                </div>
+              </div>
+              <div class="health-list">
+                <div class="health-item">
+                  <div class="health-info">
+                    <span class="health-name">Frontend UI &amp; Telemetry</span>
+                    <span class="health-meta">HTML5 / CSS3 / Vanilla JS</span>
+                  </div>
+                  <span class="badge badge-ok">ONLINE</span>
+                </div>
+                <div class="health-item">
+                  <div class="health-info">
+                    <span class="health-name">Flask Inference API</span>
+                    <span class="health-meta">Endpoint: /api/health</span>
+                  </div>
+                  <span class="badge badge-standby" id="health-flask-badge">STANDBY</span>
+                </div>
+                <div class="health-item">
+                  <div class="health-info">
+                    <span class="health-name">YOLO Object Detector</span>
+                    <span class="health-meta" id="health-yolo-meta">Ultralytics (fire, smoke)</span>
+                  </div>
+                  <span class="badge badge-standby" id="health-yolo-badge">AWAITING BACKEND</span>
+                </div>
+                <div class="health-item">
+                  <div class="health-info">
+                    <span class="health-name">OpenCV Video Stream</span>
+                    <span class="health-meta" id="health-opencv-meta">Image &amp; Video Pipeline</span>
+                  </div>
+                  <span class="badge badge-standby" id="health-opencv-badge">AWAITING BACKEND</span>
+                </div>
+              </div>
+            </article>
+          </div>
+
+          <!-- Recent Alerts & Recent Detections -->
+          <div class="dashboard-grid-equal">
+            <article class="panel">
+              <div class="panel-header">
+                <div>
+                  <h2 class="panel-title" id="recent-alerts-title">Latest Alerts (Sample)</h2>
+                  <p class="panel-subtitle">Most recent high-priority warnings</p>
+                </div>
+                <button class="btn btn-ghost btn-sm" data-goto="alerts" type="button">View All</button>
+              </div>
+              <div id="dashboard-recent-alerts" class="mini-list"></div>
+            </article>
+
+            <article class="panel">
+              <div class="panel-header">
+                <div>
+                  <h2 class="panel-title" id="recent-history-title">Recent Detections (Sample)</h2>
+                  <p class="panel-subtitle">Latest labeled YOLO-format bounding box events</p>
+                </div>
+                <button class="btn btn-ghost btn-sm" data-goto="history" type="button">Open History</button>
+              </div>
+              <div id="dashboard-recent-history" class="mini-list"></div>
+            </article>
+          </div>
+        </section>
+
+        <!-- 2. LIVE MONITORING VIEW -->
+        <section id="page-monitoring" class="page-view" aria-labelledby="page-title">
+          <div class="monitoring-layout">
+            <!-- Video Viewport -->
+            <article class="panel video-panel">
+              <div class="panel-header">
+                <div>
+                  <h2 class="panel-title">Video Feed Viewport</h2>
+                  <p class="panel-subtitle" id="stream-status-text">Feed idle — Start local camera preview, upload a video, or inspect a sample frame</p>
+                </div>
+                <div class="stream-badges">
+                  <span class="badge badge-neutral" id="stream-source-badge">NO SOURCE</span>
+                  <span class="badge badge-standby" id="stream-ai-badge">AI: BACKEND REQUIRED</span>
+                </div>
+              </div>
+
+              <div class="video-stage" id="video-stage">
+                <!-- Placeholder when idle -->
+                <div class="video-placeholder" id="video-placeholder">
+                  <div class="placeholder-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                      <path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5"/>
+                      <rect x="2" y="6" width="14" height="12" rx="2"/>
+                    </svg>
+                  </div>
+                  <h3>No Active Video Stream</h3>
+                  <p>Use <strong>Start Camera</strong> for a local webcam preview, <strong>Upload Video</strong> to load a test clip, or load a <strong>Sample Annotated Frame</strong> to preview the bounding-box overlay.</p>
+                </div>
+
+                <!-- Live webcam element -->
+                <video id="live-video" class="video-element hidden" autoplay playsinline muted></video>
+
+                <!-- Uploaded video element -->
+                <video id="uploaded-video" class="video-element hidden" controls playsinline></video>
+
+                <!-- Annotated image result from YOLO + OpenCV -->
+                <img id="annotated-image" class="video-element hidden" alt="Annotated YOLO Detection Output" />
+
+                <!-- Sample frame canvas (for static sample demonstration only) -->
+                <canvas id="sample-frame-canvas" class="video-element hidden" width="960" height="540"></canvas>
+
+                <!-- Real-time bounding box overlay for live camera or video playback -->
+                <canvas id="overlay-canvas" class="video-overlay hidden"></canvas>
+
+                <!-- HUD Overlay -->
+                <div class="video-hud">
+                  <span class="hud-tag" id="hud-source-label">SOURCE: NONE</span>
+                  <span class="hud-tag" id="hud-resolution-label">RES: --</span>
+                </div>
+              </div>
+
+              <div class="video-controls-bar">
+                <div class="control-buttons">
+                  <button id="btn-start-camera" class="btn btn-primary" type="button">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                    <span>Start Camera</span>
+                  </button>
+                  <button id="btn-stop-camera" class="btn btn-danger" type="button" disabled>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="6" width="12" height="12"/></svg>
+                    <span>Stop Camera</span>
+                  </button>
+                  <button id="btn-load-sample-frame" class="btn btn-secondary" type="button">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+                    <span>Preview Sample Frame</span>
+                  </button>
+                </div>
+
+                <div class="upload-group">
+                  <label for="video-upload-input" class="btn btn-outline">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                    <span>Upload Image / Video</span>
+                  </label>
+                  <input id="video-upload-input" type="file" accept="image/*,video/*" class="sr-only" />
+                </div>
+              </div>
+
+              <div id="monitoring-feedback" class="monitoring-feedback" role="status" aria-live="polite">
+                Ready. Local camera and video upload run in preview mode until the Flask + YOLO/OpenCV backend is connected.
+              </div>
+            </article>
+
+            <!-- Monitoring Side Controls -->
+            <aside class="monitoring-sidebar">
+              <article class="panel">
+                <div class="panel-header">
+                  <div>
+                    <h2 class="panel-title">Image &amp; Video Dropzone</h2>
+                    <p class="panel-subtitle">JPG, PNG, WEBP, MP4, WebM, MOV, or AVI</p>
+                  </div>
+                </div>
+                <div id="upload-dropzone" class="dropzone" tabindex="0" role="button" aria-label="Drop image or video file here or click to upload">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                  <p><strong>Drop an image or video</strong> or click to browse</p>
+                  <span id="uploaded-file-meta" class="muted">No file selected</span>
+                </div>
+                <button id="btn-clear-upload" class="btn btn-ghost btn-sm full-width hidden" type="button">Clear Uploaded Media</button>
+              </article>
+
+              <article class="panel">
+                <div class="panel-header">
+                  <div>
+                    <h2 class="panel-title">Detection Parameters</h2>
+                    <p class="panel-subtitle">Config passed to Flask / YOLO API</p>
+                  </div>
+                </div>
+                <div class="param-list">
+                  <div class="param-field">
+                    <div class="param-label-row">
+                      <label for="param-conf">Confidence Threshold</label>
+                      <span class="mono" id="param-conf-val">0.45</span>
+                    </div>
+                    <input id="param-conf" type="range" min="0.10" max="0.95" step="0.05" value="0.45" />
+                  </div>
+                  <div class="param-field">
+                    <div class="param-label-row">
+                      <label for="param-iou">NMS IoU Threshold</label>
+                      <span class="mono" id="param-iou-val">0.50</span>
+                    </div>
+                    <input id="param-iou" type="range" min="0.20" max="0.90" step="0.05" value="0.50" />
+                  </div>
+                  <div class="param-field">
+                    <label for="param-zone">Camera Zone Label</label>
+                    <select id="param-zone" class="select-input">
+                      <option value="CAM-01 • Warehouse North">CAM-01 • Warehouse North</option>
+                      <option value="CAM-02 • Boiler Room">CAM-02 • Boiler Room</option>
+                      <option value="CAM-03 • Loading Bay">CAM-03 • Loading Bay</option>
+                      <option value="CAM-04 • Perimeter East">CAM-04 • Perimeter East</option>
+                    </select>
+                  </div>
+                </div>
+              </article>
+            </aside>
+          </div>
+        </section>
+
+        <!-- 3. DETECTION RESULTS VIEW -->
+        <section id="page-results" class="page-view" aria-labelledby="page-title">
+          <div class="toolbar-panel">
+            <div class="filter-tabs" role="group" aria-label="Filter detection class">
+              <button class="filter-chip active" data-result-filter="ALL" type="button">All Classes</button>
+              <button class="filter-chip fire" data-result-filter="FIRE" type="button">FIRE Only</button>
+              <button class="filter-chip smoke" data-result-filter="SMOKE" type="button">SMOKE Only</button>
+            </div>
+            <div class="toolbar-right">
+              <label class="inline-range" for="results-min-conf">
+                <span>Min Confidence: <strong class="mono" id="results-min-conf-val">25%</strong></span>
+                <input id="results-min-conf" type="range" min="0.15" max="0.95" step="0.05" value="0.25" />
+              </label>
+            </div>
+          </div>
+
+          <div class="results-layout">
+            <div id="results-grid" class="results-grid"></div>
+
+            <!-- Selected Result Inspector -->
+            <aside class="panel inspector-panel">
+              <div class="panel-header">
+                <div>
+                  <h2 class="panel-title">Frame &amp; Bounding Box Inspector</h2>
+                  <p class="panel-subtitle" id="inspector-subtitle">YOLO output schema</p>
+                </div>
+              </div>
+              <div id="result-inspector-body" class="inspector-body"></div>
+            </aside>
+          </div>
+        </section>
+
+        <!-- 4. ALERTS VIEW -->
+        <section id="page-alerts" class="page-view" aria-labelledby="page-title">
+          <div class="toolbar-panel">
+            <div class="filter-tabs" role="group" aria-label="Filter alerts">
+              <button class="filter-chip active" data-alert-filter="ALL" type="button">All Alerts</button>
+              <button class="filter-chip" data-alert-filter="ACTIVE" type="button">Active Only</button>
+              <button class="filter-chip fire" data-alert-filter="FIRE" type="button">Fire Warnings</button>
+              <button class="filter-chip smoke" data-alert-filter="SMOKE" type="button">Smoke Warnings</button>
+            </div>
+            <div class="toolbar-right">
+              <button id="btn-ack-all" class="btn btn-secondary btn-sm" type="button">Acknowledge All</button>
+              <button id="btn-reset-alerts" class="btn btn-ghost btn-sm" type="button">Reset Sample Alerts</button>
+            </div>
+          </div>
+
+          <div id="alerts-list" class="alerts-list"></div>
+        </section>
+
+        <!-- 5. DETECTION HISTORY VIEW -->
+        <section id="page-history" class="page-view" aria-labelledby="page-title">
+          <div class="toolbar-panel">
+            <div class="search-box">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              <input id="history-search" type="search" placeholder="Search by ID, camera zone, or status..." aria-label="Search detection history" />
+            </div>
+            <div class="toolbar-right">
+              <select id="history-class-filter" class="select-input" aria-label="Filter history by class">
+                <option value="ALL">All Classes</option>
+                <option value="FIRE">FIRE</option>
+                <option value="SMOKE">SMOKE</option>
+              </select>
+              <button id="btn-export-csv" class="btn btn-outline btn-sm" type="button">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                <span>Export CSV</span>
+              </button>
+            </div>
+          </div>
+
+          <article class="panel table-panel">
+            <div class="table-wrapper">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Event ID</th>
+                    <th>Timestamp</th>
+                    <th>Camera / Source</th>
+                    <th>Class</th>
+                    <th>Confidence</th>
+                    <th>Bounding Box (x, y, w, h)</th>
+                    <th>Alert State</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="history-table-body"></tbody>
+              </table>
+            </div>
+            <div class="table-footer">
+              <span id="history-count-label" class="muted">Showing 0 records</span>
+              <span class="muted">Sample demonstration records</span>
+            </div>
+          </article>
+        </section>
+
+        <!-- 6. ABOUT VIEW -->
+        <section id="page-about" class="page-view" aria-labelledby="page-title">
+          <div class="about-hero panel">
+            <div class="about-hero-badge">SYSTEM OVERVIEW</div>
+            <h2>AI-Based Fire and Smoke Detection System</h2>
+            <p>
+              PyroWatch AI is a real-time hazard surveillance interface designed to detect early-stage <strong>fire</strong> and <strong>smoke</strong> across live camera feeds and uploaded video footage. By combining computer vision preprocessing with deep-learning object detection, it surfaces bounding boxes, confidence scores, and timestamped warnings in an operator-ready command dashboard.
+            </p>
+          </div>
+
+          <div class="tech-grid">
+            <article class="panel tech-card">
+              <div class="tech-tag">FRONTEND</div>
+              <h3>HTML, CSS &amp; JavaScript</h3>
+              <p>Modular, zero-dependency responsive interface featuring a dark charcoal/orange/red command theme, live camera/video upload preview, canvas bounding-box rendering, and REST API hooks.</p>
+            </article>
+            <article class="panel tech-card">
+              <div class="tech-tag">BACKEND</div>
+              <h3>Python Flask</h3>
+              <p>Lightweight REST &amp; MJPEG streaming server responsible for handling video uploads, streaming processed frames, logging detection events, and serving alert telemetry.</p>
+            </article>
+            <article class="panel tech-card">
+              <div class="tech-tag">AI MODEL</div>
+              <h3>YOLO (Ultralytics)</h3>
+              <p>Single-stage real-time object detector trained to classify <code>FIRE</code> and <code>SMOKE</code> regions with normalized bounding box coordinates and confidence probabilities.</p>
+            </article>
+            <article class="panel tech-card">
+              <div class="tech-tag">VIDEO PIPELINE</div>
+              <h3>OpenCV</h3>
+              <p>Captures RTSP/webcam frames and video files, resizes and normalizes frames for YOLO inference, draws bounding boxes/labels, and encodes output streams.</p>
+            </article>
+          </div>
+
+          <div class="dashboard-grid-equal">
+            <article class="panel">
+              <div class="panel-header">
+                <div>
+                  <h2 class="panel-title">Processing Pipeline Architecture</h2>
+                  <p class="panel-subtitle">End-to-end integration flow</p>
+                </div>
+              </div>
+              <ol class="pipeline-steps">
+                <li><strong>1. Video Ingestion (OpenCV):</strong> Reads frames from CCTV/webcam stream or uploaded MP4/AVI video.</li>
+                <li><strong>2. Inference (Ultralytics YOLO):</strong> Evaluates each frame against <code>fire</code> and <code>smoke</code> classes using configurable confidence &amp; IoU thresholds.</li>
+                <li><strong>3. Post-Processing &amp; Alerting (Flask):</strong> Annotates frames, triggers threshold-based warnings, and persists detection metadata.</li>
+                <li><strong>4. Operator Dashboard (Frontend):</strong> Consumes JSON telemetry &amp; MJPEG streams via <code>js/api.js</code>.</li>
+              </ol>
+            </article>
+
+            <article class="panel">
+              <div class="panel-header">
+                <div>
+                  <h2 class="panel-title">Planned Flask API Contract</h2>
+                  <p class="panel-subtitle">Pre-wired in <code>js/api.js</code> for backend hookup</p>
+                </div>
+              </div>
+              <div class="api-contract-list">
+                <div class="api-row"><code>GET /api/status</code><span>System health, active camera &amp; KPI totals</span></div>
+                <div class="api-row"><code>GET /api/video_feed</code><span>OpenCV MJPEG annotated live stream</span></div>
+                <div class="api-row"><code>POST /api/camera/start</code><span>Start webcam/RTSP capture with thresholds</span></div>
+                <div class="api-row"><code>POST /api/upload</code><span>Submit video file for YOLO processing</span></div>
+                <div class="api-row"><code>GET /api/detections</code><span>Latest FIRE / SMOKE bounding boxes</span></div>
+                <div class="api-row"><code>GET /api/alerts</code><span>Active &amp; acknowledged hazard warnings</span></div>
+              </div>
+            </article>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
